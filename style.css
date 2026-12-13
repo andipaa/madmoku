@@ -12,7 +12,7 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--gold-dark);outline-offset:3px;border-radius:8px}
 
 .nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
-  padding:8px clamp(16px,4vw,44px);background:rgba(247,236,215,.92);backdrop-filter:blur(10px);
+  padding:8px clamp(16px,4vw,44px);background:var(--nav-bg);backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.06em;text-decoration:none}
 .logo img{width:28px;height:28px}
@@ -27,11 +27,11 @@ a{color:inherit}
 
 .hero{position:relative;text-align:center;padding:clamp(18px,3vw,34px) 20px 44px;overflow:hidden}
 .hero::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;
-  background:radial-gradient(circle,rgba(217,164,65,.4),transparent 70%);right:-170px;top:-190px;pointer-events:none}
+  background:radial-gradient(circle,rgba(var(--glow-rgb),.4),transparent 70%);right:-170px;top:-190px;pointer-events:none}
 .kicker{letter-spacing:.35em;font-size:11px;font-weight:800;color:var(--gold-dark)}
 .kicker.left{text-align:left}
-.big{font-weight:800;font-size:clamp(110px,24vw,220px);line-height:.92;color:#a86f14;letter-spacing:-.04em}
-.big small{font-size:.42em;color:#8b5e3c}
+.big{font-weight:800;font-size:clamp(110px,24vw,220px);line-height:.92;color:var(--big);letter-spacing:-.04em}
+.big small{font-size:.42em;color:var(--big-small)}
 .hero h1{font-size:clamp(36px,7vw,62px);margin:6px 0 14px}
 .sub{color:var(--muted);max-width:540px;margin:0 auto;font-size:17px}
 .hero-photo-wrap{width:min(280px,72vw);margin:30px auto 28px;animation:floaty 5s ease-in-out infinite;will-change:transform;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -48,7 +48,7 @@ a{color:inherit}
 @keyframes pulse-ring{0%{box-shadow:0 12px 28px rgba(21,128,61,.3),0 0 0 0 rgba(21,128,61,.45)}
   70%{box-shadow:0 12px 28px rgba(21,128,61,.3),0 0 0 16px rgba(21,128,61,0)}
   100%{box-shadow:0 12px 28px rgba(21,128,61,.3),0 0 0 0 rgba(21,128,61,0)}}
-.strip{background:var(--ink);color:var(--gold);font-weight:800;letter-spacing:.18em;text-align:center;
+.strip{background:var(--strip-bg);color:var(--strip-ink);font-weight:800;letter-spacing:.18em;text-align:center;
   padding:15px 16px;font-size:13px}
 
 .sec{max-width:1060px;margin:0 auto;padding:clamp(44px,8vw,76px) 20px 8px}
@@ -94,7 +94,7 @@ a{color:inherit}
 .gal-side{display:grid;gap:14px}
 .gal-side img{height:203px}
 .gal figcaption{position:absolute;left:16px;right:auto;bottom:16px;margin:0;transform:none;translate:none;
-  width:max-content;max-width:calc(100% - 32px);background:rgba(51,32,13,.85);color:var(--bg);
+  width:max-content;max-width:calc(100% - 32px);background:rgba(51,32,13,.85);color:var(--caption-ink);
   font-weight:800;font-size:13px;line-height:1.35;letter-spacing:normal;padding:7px 14px;border-radius:99px}
 
 .lokasi{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;
@@ -113,10 +113,10 @@ a{color:inherit}
 .faq-grid summary{font-weight:800;cursor:pointer;font-size:17px}
 .faq-grid p{color:var(--muted);margin-top:10px}
 
-.closing{max-width:1060px;margin:64px auto 0;background:var(--ink);color:var(--bg);
+.closing{max-width:1060px;margin:64px auto 0;background:var(--ink);color:var(--closing-ink);
   border-radius:28px;padding:clamp(36px,7vw,60px) 24px;text-align:center}
 .closing h2{font-size:clamp(34px,6vw,50px);margin-bottom:22px}
-.closing p{color:#d6b48a;margin-top:20px;font-size:14px}
+.closing p{color:var(--closing-muted);margin-top:20px;font-size:14px}
 footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
   max-width:1060px;margin:0 auto;padding:28px 20px 40px;color:var(--muted);font-weight:600;font-size:14px}
 
@@ -146,16 +146,16 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
 /* ---- Revisi: partikel latar + hero terbelah dua kolom (desktop) ---- */
 .hero-particles{position:absolute;inset:-10% 0;pointer-events:none;opacity:.55;
   background-image:
-    radial-gradient(circle,rgba(217,164,65,.85) 0 3px,transparent 4px),
-    radial-gradient(circle,rgba(138,90,18,.55) 0 2px,transparent 3px),
-    radial-gradient(circle,rgba(217,164,65,.6) 0 2px,transparent 3px);
+    radial-gradient(circle,rgba(var(--glow-rgb),.85) 0 3px,transparent 4px),
+    radial-gradient(circle,rgba(var(--glow-rgb),.55) 0 2px,transparent 3px),
+    radial-gradient(circle,rgba(var(--glow-rgb),.6) 0 2px,transparent 3px);
   background-size:340px 340px,240px 240px,460px 460px;
   background-position:40px 60px,150px 190px,90px 300px;
   animation:particles-drift 26s ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes particles-drift{from{transform:translate3d(0,0,0);opacity:.4}
   to{transform:translate3d(-26px,-46px,0);opacity:.65}}
 .hero::after{content:"";position:absolute;width:460px;height:460px;border-radius:50%;
-  background:radial-gradient(circle,rgba(217,164,65,.32),transparent 70%);
+  background:radial-gradient(circle,rgba(var(--glow-rgb),.32),transparent 70%);
   left:-180px;bottom:-220px;pointer-events:none;
   animation:glow-drift 18s ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes glow-drift{from{transform:translate3d(0,0,0);opacity:.7}

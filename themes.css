@@ -1,0 +1,112 @@
+/* ============================================================
+   Tema Madmoku — dipakai web publik (index.html) dan panel
+   (panel.html). Ganti tema cukup set data-theme di <html>.
+   Tombol WhatsApp selalu hijau di semua tema.
+   ============================================================ */
+:root{
+  --bg:#f7ecd7; --paper:#fff8ec; --ink:#33200d; --muted:#6e4f2a;
+  --gold:#d9a441; --gold-dark:#8a5a12; --line:#e0c896;
+  --wa:#15803d; --wa-dark:#166534;
+  --nav-bg:rgba(247,236,215,.92); --glow-rgb:217,164,65;
+  --big:#a86f14; --big-small:#8b5e3c;
+  --strip-bg:#33200d; --strip-ink:#d9a441;
+  --field-bg:#ffffff; --caption-ink:#fff8ec;
+  --closing-ink:#f7ecd7; --closing-muted:#d6b48a;
+}
+html[data-theme="natal"]{
+  --bg:#10281c; --paper:#173a28; --ink:#fff7e8; --muted:#d8c9a8;
+  --gold:#e8b84b; --gold-dark:#f2c96b; --line:#2c5a3e;
+  --nav-bg:rgba(16,40,28,.92); --glow-rgb:232,184,75;
+  --big:#e8b84b; --big-small:#f3d9a0;
+  --strip-bg:#8f1d22; --strip-ink:#ffe9b8; --field-bg:#1d4630;
+}
+html[data-theme="ramadan"]{
+  --bg:#06231d; --paper:#0b352b; --ink:#f4ecd8; --muted:#c9bd9c;
+  --gold:#d9a441; --gold-dark:#eec27a; --line:#175243;
+  --nav-bg:rgba(6,35,29,.92); --glow-rgb:217,164,65;
+  --big:#d9a441; --big-small:#e8d5a8;
+  --strip-bg:#04150f; --strip-ink:#eec27a; --field-bg:#0f4234;
+}
+html[data-theme="lebaran"]{
+  --bg:#14532d; --paper:#1b6b3a; --ink:#fffbe9; --muted:#e3d9ae;
+  --gold:#f2c14e; --gold-dark:#ffd97a; --line:#2f8a52;
+  --nav-bg:rgba(20,83,45,.92); --glow-rgb:242,193,78;
+  --big:#f2c14e; --big-small:#ffe9a8;
+  --strip-bg:#0b3d20; --strip-ink:#ffe9a8; --field-bg:#227544;
+}
+html[data-theme="agustus"]{
+  --bg:#fff5f5; --paper:#ffffff; --ink:#450a0a; --muted:#8a4b4b;
+  --gold:#dc2626; --gold-dark:#b91c1c; --line:#fecaca;
+  --nav-bg:rgba(255,245,245,.92); --glow-rgb:220,38,38;
+  --big:#dc2626; --big-small:#991b1b;
+  --strip-bg:#b91c1c; --strip-ink:#ffffff; --field-bg:#ffffff;
+}
+html[data-theme="adha"]{
+  --bg:#2b1a10; --paper:#3d2718; --ink:#f7ead2; --muted:#d6bd96;
+  --gold:#d9a441; --gold-dark:#eec27a; --line:#5c3d22;
+  --nav-bg:rgba(43,26,16,.92); --glow-rgb:217,164,65;
+  --big:#d9a441; --big-small:#e8d5a8;
+  --strip-bg:#1c1007; --strip-ink:#eec27a; --field-bg:#4a301c;
+}
+html[data-theme="valentine"]{
+  --bg:#fff1f2; --paper:#ffffff; --ink:#500724; --muted:#9d4a63;
+  --gold:#f43f5e; --gold-dark:#be123c; --line:#fecdd3;
+  --nav-bg:rgba(255,241,242,.92); --glow-rgb:244,63,94;
+  --big:#e11d48; --big-small:#9f1239;
+  --strip-bg:#be123c; --strip-ink:#ffe4e6; --field-bg:#ffffff;
+}
+html[data-theme="halloween"]{
+  --bg:#12081f; --paper:#1f1033; --ink:#f5e9ff; --muted:#c4a8e0;
+  --gold:#f97316; --gold-dark:#fdba74; --line:#3b2160;
+  --nav-bg:rgba(18,8,31,.92); --glow-rgb:249,115,22;
+  --big:#f97316; --big-small:#c084fc;
+  --strip-bg:#000000; --strip-ink:#fb923c; --field-bg:#2a1745;
+}
+html[data-theme="winter"]{
+  --bg:#eef6fb; --paper:#ffffff; --ink:#0c2d42; --muted:#4a6b7f;
+  --gold:#38bdf8; --gold-dark:#0369a1; --line:#bae6fd;
+  --nav-bg:rgba(238,246,251,.92); --glow-rgb:56,189,248;
+  --big:#0284c7; --big-small:#075985;
+  --strip-bg:#075985; --strip-ink:#e0f2fe; --field-bg:#ffffff;
+}
+html[data-theme="spring"]{
+  --bg:#fdf2f5; --paper:#ffffff; --ink:#3d2430; --muted:#7d5a68;
+  --gold:#ec7fa8; --gold-dark:#a83a66; --line:#fbcfe0;
+  --nav-bg:rgba(253,242,245,.92); --glow-rgb:249,168,201;
+  --big:#c65384; --big-small:#9d4a68;
+  --strip-bg:#9d4a68; --strip-ink:#ffe4ee; --field-bg:#ffffff;
+}
+html[data-theme="summer"]{
+  --bg:#fff8e1; --paper:#fffdf4; --ink:#3a2c07; --muted:#77683a;
+  --gold:#f5b301; --gold-dark:#8a5f00; --line:#f3dd9a;
+  --nav-bg:rgba(255,248,225,.92); --glow-rgb:245,181,1;
+  --big:#b57e00; --big-small:#8a6d1f;
+  --strip-bg:#0369a1; --strip-ink:#fef3c7; --field-bg:#ffffff;
+}
+html[data-theme="autumn"]{
+  --bg:#f7e8d8; --paper:#fff6ea; --ink:#3d2110; --muted:#7d5a3a;
+  --gold:#d97706; --gold-dark:#9a4a06; --line:#e8c39a;
+  --nav-bg:rgba(247,232,216,.92); --glow-rgb:217,119,6;
+  --big:#c2610a; --big-small:#7c4a21;
+  --strip-bg:#7c2d12; --strip-ink:#ffedd5; --field-bg:#ffffff;
+}
+
+/* Transisi warna halus saat tema berganti */
+body,.nav,.strip,.opt,.pack-opt,.total,.lokasi,.faq-grid details,.quote,.card,.tab{
+  transition:background-color .45s ease,color .45s ease,border-color .45s ease;
+}
+
+/* Ornamen jatuh per tema (di dalam hero) */
+.theme-ornaments{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.theme-ornaments span{position:absolute;top:-40px;opacity:0;will-change:transform,opacity;
+  animation:ornament-fall linear infinite}
+@keyframes ornament-fall{
+  0%{transform:translate3d(0,-40px,0) rotate(0deg);opacity:0}
+  12%{opacity:.85}
+  88%{opacity:.7}
+  100%{transform:translate3d(var(--sway,30px),110vh,0) rotate(300deg);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .theme-ornaments{display:none}
+  body,.nav,.strip,.opt,.pack-opt,.total,.lokasi,.faq-grid details,.quote,.card,.tab{transition:none}
+}

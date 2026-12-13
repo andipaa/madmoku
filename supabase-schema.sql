@@ -36,6 +36,8 @@ create policy "site_content authenticated write"
 -- default dari kode sampai panel menyimpan.
 insert into public.site_content (id, content)
 values (1, '{
+  "theme": "auto",
+  "badgeTexts": {},
   "cookHours": 3,
   "heroText": "Tape ketan hitam resep keluarga, dimasak berjam-jam sampai legit. Bungkus plastik bunder atau kertas warna-warni lonjong, tinggal pilih.",
   "waNumber": "6287860919981",

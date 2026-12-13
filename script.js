@@ -15,6 +15,8 @@ const SUPABASE_KEY = "sb_publishable_D9cYE6_2sT2EdZCADhfdyA_NK9nfR8s";
    waNumber, prices, heroPhoto) tetap dipertahankan sebagai cermin
    supaya data lama di DB tetap kompatibel. */
 const DEFAULTS = {
+  theme: "auto",
+  badgeTexts: {},
   cookHours: 3,
   heroText: "Tape ketan hitam resep keluarga, dimasak berjam-jam sampai legit. Bungkus plastik bunder atau kertas warna-warni lonjong, tinggal pilih.",
   waNumber: "6287860919981",
@@ -128,6 +130,85 @@ function cleanColor(v, fallback) {
 function obj(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
 function arr(v) { return Array.isArray(v) ? v : null; }
 
+
+/* ============================================================
+   TEMA — 12 tema + mode Otomatis jadwal Asia/Jakarta.
+   Event di atas musim meteorologi, sama seperti portfolio.
+   ============================================================ */
+const THEMES = {
+  "default":   { label: "Default",     icon: "",    glyph: "" },
+  "natal":     { label: "Natal",       icon: "🎄 ", glyph: "❄" },
+  "ramadan":   { label: "Ramadan",     icon: "☾ ",  glyph: "☾" },
+  "lebaran":   { label: "Lebaran",     icon: "🌙 ", glyph: "◆" },
+  "agustus":   { label: "17 Agustus",  icon: "🇮🇩 ", glyph: "★" },
+  "adha":      { label: "Idul Adha",   icon: "🌙 ", glyph: "◆" },
+  "valentine": { label: "Valentine",   icon: "💗 ", glyph: "♥" },
+  "halloween": { label: "Halloween",   icon: "🎃 ", glyph: "🎃" },
+  "winter":    { label: "Winter",      icon: "❄️ ", glyph: "❄" },
+  "spring":    { label: "Spring",      icon: "🌸 ", glyph: "🌸" },
+  "summer":    { label: "Summer",      icon: "☀️ ", glyph: "☀" },
+  "autumn":    { label: "Autumn",      icon: "🍂 ", glyph: "🍂" }
+};
+function jakartaParts(date, calendar) {
+  const parts = new Intl.DateTimeFormat("en-u-ca-" + calendar, {
+    timeZone: "Asia/Jakarta", day: "numeric", month: "numeric"
+  }).formatToParts(date);
+  const out = {};
+  parts.forEach(function (p) { out[p.type] = Number(p.value); });
+  return out;
+}
+function scheduledTheme(date) {
+  date = date || new Date();
+  const g = jakartaParts(date, "gregory");
+  const h = jakartaParts(date, "islamic");
+  /* Event dulu */
+  if (g.month === 12 && g.day >= 20 && g.day <= 26) return "natal";
+  if (h.month === 10 && h.day >= 1 && h.day <= 3) return "lebaran";
+  if (h.month === 9) return "ramadan";
+  if (h.month === 12 && h.day >= 10 && h.day <= 13) return "adha";
+  if (g.month === 2 && (g.day === 13 || g.day === 14)) return "valentine";
+  if (g.month === 8 && g.day >= 10 && g.day <= 17) return "agustus";
+  if (g.month === 10 && (g.day === 30 || g.day === 31)) return "halloween";
+  /* Musim meteorologi */
+  if (g.month === 12 || g.month <= 2) return "winter";
+  if (g.month <= 5) return "spring";
+  if (g.month <= 8) return "summer";
+  return "autumn";
+}
+function effectiveTheme(setting) {
+  return setting === "auto" || !THEMES[setting] ? scheduledTheme() : setting;
+}
+let appliedTheme = null;
+function applyTheme(content) {
+  const eff = effectiveTheme(content.theme);
+  document.documentElement.setAttribute("data-theme", eff);
+  document.title = THEMES[eff].icon + "MADMOKU — Madumongso Legit dari Madiun";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content",
+    getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f7ecd7");
+  if (appliedTheme !== eff) {
+    appliedTheme = eff;
+    const box = document.getElementById("themeOrnaments");
+    if (box) {
+      box.innerHTML = "";
+      const glyph = THEMES[eff].glyph;
+      if (glyph && !reduceMotion) {
+        for (let i = 0; i < 16; i++) {
+          const s = document.createElement("span");
+          s.textContent = glyph;
+          s.style.left = ((i * 61) % 100) + "%";
+          s.style.fontSize = (13 + (i % 4) * 5) + "px";
+          s.style.animationDuration = (9 + (i % 5) * 2.4) + "s";
+          s.style.animationDelay = (-(i * 1.37) % 12) + "s";
+          s.style.setProperty("--sway", ((i % 2 ? 1 : -1) * (24 + (i % 3) * 18)) + "px");
+          box.appendChild(s);
+        }
+      }
+    }
+  }
+  return eff;
+}
+
 function normalize(raw) {
   const d = obj(raw);
   const D = DEFAULTS;
@@ -171,7 +252,15 @@ function normalize(raw) {
   });
 
   const menusRaw = arr(nav.menus) || [];
+  const badgeRaw = obj(d.badgeTexts);
+  const badgeTexts = {};
+  Object.keys(THEMES).forEach(function (k) {
+    if (typeof badgeRaw[k] === "string" && badgeRaw[k].trim())
+      badgeTexts[k] = badgeRaw[k].slice(0, 80);
+  });
   return {
+    theme: (d.theme === "auto" || THEMES[d.theme]) ? d.theme : "auto",
+    badgeTexts: badgeTexts,
     cookHours: Number.isFinite(hours) && hours > 0 && hours <= 48 ? hours : D.cookHours,
     heroText: cleanText(d.heroText, D.heroText, 300),
     waNumber: cleanWa(d.waNumber),
@@ -268,6 +357,7 @@ function setText(id, text) {
 }
 
 function render(content, animatePrice) {
+  const effTheme = applyTheme(content);
   currentHours = content.cookHours;
   const items = content.varian.items;
   if (selected >= items.length) selected = 0;
@@ -281,7 +371,7 @@ function render(content, animatePrice) {
   setText("footerRight", content.footer.right.replace("{tahun}", new Date().getFullYear()));
 
   /* Hero */
-  setText("heroKicker", content.hero.kicker);
+  setText("heroKicker", content.badgeTexts[effTheme] || content.hero.kicker);
   document.getElementById("cookHours").textContent =
     (reduceMotion || hoursCounted) ? content.cookHours : "0";
   setText("heroHoursWord", " " + content.hero.hoursWord);

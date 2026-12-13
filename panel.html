@@ -13,7 +13,7 @@
   :root{--bg:#f7ecd7;--paper:#fff8ec;--ink:#33200d;--muted:#6e4f2a;--gold:#d9a441;--gold-dark:#8a5a12;--line:#e0c896;--wa:#15803d;--wa-dark:#166534}
   *{box-sizing:border-box;margin:0}
   body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6;padding:26px 16px 70px}
-  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,65,.35),transparent 70%);right:-180px;top:-200px;pointer-events:none}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(var(--glow-rgb),.35),transparent 70%);right:-180px;top:-200px;pointer-events:none}
   .wrap{max-width:860px;margin:0 auto;position:relative}
   h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,6vw,46px);line-height:1.05}
   h1 em{color:var(--gold-dark)}
@@ -22,7 +22,7 @@
   .card{background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,32px);margin-bottom:18px;box-shadow:0 18px 40px rgba(51,32,13,.08)}
   label{display:block;font-weight:800;margin:18px 0 6px}
   label:first-child{margin-top:0}
-  input,textarea,select{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:14px;font:inherit;background:#fff;color:var(--ink)}
+  input,textarea,select{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:14px;font:inherit;background:var(--field-bg);color:var(--ink)}
   input:focus,textarea:focus,select:focus{outline:3px solid var(--gold);border-color:var(--gold)}
   .hint{font-size:13px;color:var(--muted);margin-top:5px}
   .btn{display:inline-block;padding:13px 28px;border-radius:99px;font-weight:800;border:2px solid transparent;cursor:pointer;font:inherit;text-decoration:none}
@@ -62,7 +62,7 @@
   .imgfield input[type=file]::file-selector-button{font:inherit;font-weight:800;background:var(--ink);color:var(--bg);
     border:0;border-radius:99px;padding:8px 18px;margin-right:12px;cursor:pointer}
   /* Dynamic list rows */
-  .dyn-row{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:#fff}
+  .dyn-row{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:var(--field-bg)}
   .dyn-row .dyn-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .dyn-row>.field{margin-top:14px}
   .pane .grid2{margin-top:18px}
@@ -103,7 +103,19 @@
   .crop-handle[data-h="e"]{right:-14px;top:calc(50% - 13px);cursor:ew-resize}
   .crop-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
   :focus-visible{outline:3px solid var(--gold-dark);outline-offset:2px}
+  /* Kartu tema */
+  .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+  .theme-card{border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--paper);
+    text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+  .theme-card:hover{border-color:var(--gold)}
+  .theme-card.on{border-color:var(--gold-dark);box-shadow:0 0 0 3px rgba(var(--glow-rgb),.35)}
+  .theme-card .sw{display:flex;gap:6px;margin-bottom:10px}
+  .theme-card .sw i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+  .theme-card b{display:block;font-size:16px}
+  .theme-card small{color:var(--muted);font-weight:700}
+  .theme-card .pv{margin-top:10px}
 </style>
+<link rel="stylesheet" href="themes.css?v=22" />
 </head>
 <body>
 <div class="wrap">
@@ -163,6 +175,8 @@ const SUPABASE_URL = "https://hnlpnljnygitkdraemyh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_D9cYE6_2sT2EdZCADhfdyA_NK9nfR8s";
 
 const DEFAULTS = {
+  theme: "auto",
+  badgeTexts: {},
   cookHours: 3,
   heroText: "Tape ketan hitam resep keluarga, dimasak berjam-jam sampai legit. Bungkus plastik bunder atau kertas warna-warni lonjong, tinggal pilih.",
   waNumber: "6287860919981",
@@ -242,6 +256,57 @@ const DEFAULTS = {
 };
 
 
+
+/* ---------- Tema: sama persis dengan script.js ---------- */
+const THEMES = {
+  "default":   { label: "Default",     icon: "",    sw: ["#f7ecd7", "#d9a441", "#33200d"], desc: "Krem cokelat emas" },
+  "natal":     { label: "Natal",       icon: "🎄 ", sw: ["#10281c", "#e8b84b", "#8f1d22"], desc: "20–26 Desember" },
+  "ramadan":   { label: "Ramadan",     icon: "☾ ",  sw: ["#06231d", "#d9a441", "#0b352b"], desc: "Bulan Ramadan" },
+  "lebaran":   { label: "Lebaran",     icon: "🌙 ", sw: ["#14532d", "#f2c14e", "#0b3d20"], desc: "1–3 Syawal" },
+  "agustus":   { label: "17 Agustus",  icon: "🇮🇩 ", sw: ["#fff5f5", "#dc2626", "#450a0a"], desc: "10–17 Agustus" },
+  "adha":      { label: "Idul Adha",   icon: "🌙 ", sw: ["#2b1a10", "#d9a441", "#3d2718"], desc: "10–13 Zulhijah" },
+  "valentine": { label: "Valentine",   icon: "💗 ", sw: ["#fff1f2", "#f43f5e", "#500724"], desc: "13–14 Februari" },
+  "halloween": { label: "Halloween",   icon: "🎃 ", sw: ["#12081f", "#f97316", "#3b2160"], desc: "30–31 Oktober" },
+  "winter":    { label: "Winter",      icon: "❄️ ", sw: ["#eef6fb", "#38bdf8", "#0c2d42"], desc: "Desember–Februari" },
+  "spring":    { label: "Spring",      icon: "🌸 ", sw: ["#fdf2f5", "#ec7fa8", "#3d2430"], desc: "Maret–Mei" },
+  "summer":    { label: "Summer",      icon: "☀️ ", sw: ["#fff8e1", "#f5b301", "#0369a1"], desc: "Juni–Agustus" },
+  "autumn":    { label: "Autumn",      icon: "🍂 ", sw: ["#f7e8d8", "#d97706", "#7c2d12"], desc: "September–November" }
+};
+function jakartaParts(date, calendar) {
+  const parts = new Intl.DateTimeFormat("en-u-ca-" + calendar, {
+    timeZone: "Asia/Jakarta", day: "numeric", month: "numeric"
+  }).formatToParts(date);
+  const out = {};
+  parts.forEach(function (p) { out[p.type] = Number(p.value); });
+  return out;
+}
+function scheduledTheme(date) {
+  date = date || new Date();
+  const g = jakartaParts(date, "gregory");
+  const h = jakartaParts(date, "islamic");
+  if (g.month === 12 && g.day >= 20 && g.day <= 26) return "natal";
+  if (h.month === 10 && h.day >= 1 && h.day <= 3) return "lebaran";
+  if (h.month === 9) return "ramadan";
+  if (h.month === 12 && h.day >= 10 && h.day <= 13) return "adha";
+  if (g.month === 2 && (g.day === 13 || g.day === 14)) return "valentine";
+  if (g.month === 8 && g.day >= 10 && g.day <= 17) return "agustus";
+  if (g.month === 10 && (g.day === 30 || g.day === 31)) return "halloween";
+  if (g.month === 12 || g.month <= 2) return "winter";
+  if (g.month <= 5) return "spring";
+  if (g.month <= 8) return "summer";
+  return "autumn";
+}
+function effectiveTheme(setting) {
+  return setting === "auto" || !THEMES[setting] ? scheduledTheme() : setting;
+}
+let previewTheme = null;
+function applyPanelTheme(setting) {
+  const eff = previewTheme || effectiveTheme(setting);
+  document.documentElement.setAttribute("data-theme", eff);
+  document.title = THEMES[eff].icon + "Panel Madmoku";
+  return eff;
+}
+
 const msg = document.getElementById("msg");
 function showMsg(text, kind) {
   msg.textContent = text;
@@ -260,6 +325,12 @@ function obj(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v :
    Field lama tetap dibaca: prices -> varian.items[].price, heroPhoto, dst. */
 function mergeContent(raw) {
   const d = obj(raw), c = clone(DEFAULTS);
+  c.theme = (d.theme === "auto" || THEMES[d.theme]) ? d.theme : "auto";
+  c.badgeTexts = {};
+  Object.keys(THEMES).forEach(function (k) {
+    const v = obj(d.badgeTexts)[k];
+    if (typeof v === "string" && v.trim()) c.badgeTexts[k] = v.slice(0, 80);
+  });
   if (Number(d.cookHours) > 0) c.cookHours = Number(d.cookHours);
   if (typeof d.heroText === "string" && d.heroText) c.heroText = d.heroText;
   if (typeof d.waNumber === "string" && d.waNumber) c.waNumber = d.waNumber;
@@ -612,7 +683,53 @@ if (!window.supabase) {
         c.nav.menus = c.nav.menus.map(function (m, i) { return val("f-menu-" + i) || m; });
         c.footer.left = val("f-footer-left") || c.footer.left;
         c.footer.right = val("f-footer-right") || c.footer.right;
+      } },
+    { id: "tema", label: "Tema", title: "Tema web", sub: "Klik kartu untuk langsung mengaktifkan dan menyimpan. Preview hanya mengubah tampilan panel ini.",
+      render: function (c) {
+        const eff = effectiveTheme(c.theme);
+        let h = '<p class="hint">Mode tersimpan: <b>' +
+          (c.theme === "auto" ? "Otomatis (jadwal)" : THEMES[c.theme].label) +
+          "</b> · tema tampil sekarang: <b>" + THEMES[eff].label + "</b>. " +
+          "Otomatis mengikuti jadwal Asia/Jakarta: event (Natal, Ramadan, Lebaran, Idul Adha, Valentine, 17 Agustus, Halloween) di atas musim (Winter, Spring, Summer, Autumn).</p>";
+        if (previewTheme) {
+          h += '<p class="hint"><b>Preview aktif: ' + THEMES[previewTheme].label +
+            '.</b> Ini hanya tampilan panel, web publik belum berubah. ' +
+            '<button type="button" class="btn btn-ghost btn-small" data-act="theme-preview-exit">Keluar preview</button></p>';
+        }
+        h += '<div class="theme-grid">';
+        h += '<div class="theme-card' + (c.theme === "auto" ? " on" : "") + '">' +
+          '<span class="sw"><i style="background:#f7ecd7"></i><i style="background:#14532d"></i><i style="background:#dc2626"></i></span>' +
+          "<b>🗓 Otomatis</b><small>Mengikuti jadwal</small>" +
+          '<div class="pv"><button type="button" class="btn btn-main btn-small" data-theme-set="auto">Aktifkan</button> ' +
+          '<button type="button" class="btn btn-ghost btn-small" data-theme-preview="auto">Preview</button></div></div>';
+        Object.keys(THEMES).forEach(function (id) {
+          const t = THEMES[id];
+          h += '<div class="theme-card' + (c.theme === id ? " on" : "") + '">' +
+            '<span class="sw">' + t.sw.map(function (col) {
+              return '<i style="background:' + col + '"></i>';
+            }).join("") + "</span>" +
+            "<b>" + esc(t.icon + t.label) + "</b><small>" + esc(t.desc) + "</small>" +
+            '<div class="pv"><button type="button" class="btn btn-main btn-small" data-theme-set="' + id + '">Aktifkan</button> ' +
+            '<button type="button" class="btn btn-ghost btn-small" data-theme-preview="' + id + '">Preview</button></div></div>';
+        });
+        h += "</div>";
+        h += "<label>Badge hero per tema (opsional)</label>" +
+          '<p class="hint">Bila diisi, teks kecil di atas angka jam berganti saat tema itu aktif. Kosongkan untuk memakai kicker biasa.</p><div class="grid2">';
+        Object.keys(THEMES).forEach(function (id) {
+          h += field("f-badge-" + id, "Badge " + THEMES[id].label, c.badgeTexts[id] || "", { max: 80 });
+        });
+        h += "</div>";
+        return h;
+      },
+      collect: function (c) {
+        const out = {};
+        Object.keys(THEMES).forEach(function (id) {
+          const v = val("f-badge-" + id).slice(0, 80);
+          if (v) out[id] = v;
+        });
+        c.badgeTexts = out;
       } }
+
   ];
 
   /* ---------- Render tab & pane ---------- */
@@ -682,6 +799,19 @@ if (!window.supabase) {
         if (act === "faq-del" && current.faq.items.length > 1) current.faq.items.splice(i, 1);
         if (act === "faq-up" && i > 0) swap(current.faq.items, i, i - 1);
         if (act === "faq-down" && i < current.faq.items.length - 1) swap(current.faq.items, i, i + 1);
+        if (act === "theme-preview-exit") { previewTheme = null; applyPanelTheme(current.theme); }
+        renderPane();
+      });
+    });
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+      b.addEventListener("click", function () { setTheme(b.getAttribute("data-theme-set")); });
+    });
+    document.querySelectorAll("[data-theme-preview]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        collectQuiet();
+        const id = b.getAttribute("data-theme-preview");
+        previewTheme = id === "auto" ? scheduledTheme() : id;
+        applyPanelTheme(current.theme);
         renderPane();
       });
     });
@@ -707,19 +837,41 @@ if (!window.supabase) {
   }
 
   let saving = false;
+  async function persist(okMsg) {
+    current.prices = current.varian.items.map(function (i) { return i.price; });
+    const { error } = await sb.from("site_content").upsert({ id: 1, content: current });
+    if (error) throw new Error(error.message);
+    if (okMsg) showMsg(okMsg, "ok");
+  }
+  async function setTheme(id) {
+    if (saving) return;
+    if (!contentLoaded) { showMsg("Data belum berhasil dimuat, simpan dikunci supaya data lama tidak tertimpa. Refresh halaman.", "err"); return; }
+    collectQuiet();
+    current.theme = id;
+    previewTheme = null;
+    applyPanelTheme(current.theme);
+    saving = true;
+    try {
+      await persist("Tema tersimpan. Web publik dan panel sekarang memakai tema " +
+        (id === "auto" ? "Otomatis (" + THEMES[scheduledTheme()].label + ")" : THEMES[id].label) + ".");
+    } catch (e) {
+      showMsg("Gagal menyimpan tema: " + (e && e.message ? e.message : e), "err");
+    } finally {
+      saving = false;
+      renderPane();
+    }
+  }
   async function saveTab() {
     if (saving) return;
     if (!contentLoaded) { showMsg("Data belum berhasil dimuat, simpan dikunci supaya data lama tidak tertimpa. Refresh halaman.", "err"); return; }
     const btn = $("saveBtn");
     try { activeDef().collect(current); }
     catch (e) { showMsg(e.message, "err"); return; }
-    current.prices = current.varian.items.map(function (i) { return i.price; });
     saving = true;
     btn.disabled = true; btn.textContent = "Menyimpan...";
     try {
-      const { error } = await sb.from("site_content").upsert({ id: 1, content: current });
-      if (error) { showMsg("Gagal menyimpan: " + error.message, "err"); return; }
-      showMsg("Tersimpan. Web publik sudah memakai data baru.", "ok");
+      await persist("Tersimpan. Web publik sudah memakai data baru.");
+      applyPanelTheme(current.theme);
     } catch (e) {
       showMsg("Gagal menyimpan: " + (e && e.message ? e.message : e), "err");
     } finally {
@@ -844,6 +996,7 @@ if (!window.supabase) {
     }
     contentLoaded = true;
     current = mergeContent(data ? data.content : null);
+    applyPanelTheme(current.theme);
     renderTabs(); renderPane();
   }
   function setLoggedIn(on) {
@@ -851,6 +1004,14 @@ if (!window.supabase) {
     $("panelArea").classList.toggle("hidden", !on);
     $("logoutBtn").classList.toggle("hidden", !on);
   }
+  /* Tema panel/login sinkron sebelum login: baca content publik. */
+  applyPanelTheme("auto");
+  fetch(SUPABASE_URL + "/rest/v1/site_content?id=eq.1&select=content", {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+    const c = rows && rows[0] ? rows[0].content : null;
+    if (c && !contentLoaded) applyPanelTheme(mergeContent(c).theme);
+  }).catch(function () {});
   sb.auth.getSession().then(function (r) {
     const on = !!(r.data && r.data.session);
     setLoggedIn(on);
