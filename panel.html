@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Panel Madmoku</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,900;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#f7ecd7;--paper:#fff8ec;--ink:#33200d;--muted:#6e4f2a;--gold:#d9a441;--gold-dark:#8a5a12;--line:#e0c896;--wa:#15803d;--wa-dark:#166534}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6;padding:26px 16px 70px}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,65,.35),transparent 70%);right:-180px;top:-200px;pointer-events:none}
+  .wrap{max-width:860px;margin:0 auto;position:relative}
+  h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,6vw,46px);line-height:1.05}
+  h1 em{color:var(--gold-dark)}
+  .kicker{letter-spacing:.35em;font-size:11px;font-weight:800;color:var(--gold-dark)}
+  .sub{color:var(--muted);margin:8px 0 24px}
+  .card{background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,32px);margin-bottom:18px;box-shadow:0 18px 40px rgba(51,32,13,.08)}
+  label{display:block;font-weight:800;margin:18px 0 6px}
+  label:first-child{margin-top:0}
+  input,textarea,select{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:14px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline:3px solid var(--gold);border-color:var(--gold)}
+  .hint{font-size:13px;color:var(--muted);margin-top:5px}
+  .btn{display:inline-block;padding:13px 28px;border-radius:99px;font-weight:800;border:2px solid transparent;cursor:pointer;font:inherit;text-decoration:none}
+  .btn-main{background:var(--wa);color:#fff;box-shadow:0 12px 28px rgba(21,128,61,.3)}
+  .btn-main:hover{background:var(--wa-dark)}
+  .btn-main:disabled{opacity:.6;cursor:wait}
+  .btn-ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
+  .btn-small{padding:8px 16px;font-size:14px}
+  .btn-danger{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+  .msg{border-radius:14px;padding:14px 18px;font-weight:700;margin-bottom:18px;display:none}
+  .msg.ok{display:block;background:#dcfce7;color:#166534}
+  .msg.err{display:block;background:#fee2e2;color:#991b1b}
+  .msg.info{display:block;background:#fef3c7;color:#92400e}
+  .hidden{display:none!important}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px;align-items:start}
+  .field{min-width:0;margin-top:18px}
+  .grid2>.field,.grid3>.field{margin-top:0}
+  .field>label{margin:0 0 6px}
+  .field-wide{grid-column:1/-1}
+  @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}.field-wide{grid-column:auto}}
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{padding:10px 20px;border-radius:99px;border:2px solid var(--line);background:var(--paper);
+    font:inherit;font-weight:800;cursor:pointer;color:var(--muted)}
+  .tab:hover{border-color:var(--gold);color:var(--ink)}
+  .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pane h2{font-family:Fraunces,Georgia,serif;font-size:30px;margin-bottom:4px}
+  .pane .pane-sub{color:var(--muted);margin-bottom:8px}
+  .save-row{margin-top:26px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  /* Image field */
+  .imgfield{margin-top:2px}
+  .imgfield img{display:block;width:100%;max-width:420px;object-fit:cover;border-radius:16px;border:2px solid var(--line);background:#fff}
+  .imgfield .row{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-top:12px}
+  .imgfield input[type=file]{width:100%;max-width:420px;background:var(--paper);border-style:dashed;cursor:pointer;padding:10px 14px}
+  .imgfield input[type=file]::file-selector-button{font:inherit;font-weight:800;background:var(--ink);color:var(--bg);
+    border:0;border-radius:99px;padding:8px 18px;margin-right:12px;cursor:pointer}
+  /* Dynamic list rows */
+  .dyn-row{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:#fff}
+  .dyn-row .dyn-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .dyn-row>.field{margin-top:14px}
+  .pane .grid2{margin-top:18px}
+  .dyn-row>.grid2{margin-top:0}
+  .dyn-row .dyn-head b{font-family:Fraunces,Georgia,serif;font-size:18px}
+  .dyn-tools{display:flex;gap:6px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--paper);
+    font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+  .icon-btn:hover{border-color:var(--gold)}
+  .add-row{margin-top:16px}
+  /* Color presets */
+  .presets{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .preset{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+  .preset.on{box-shadow:0 0 0 3px var(--gold-dark)}
+  input[type=color]{width:72px;height:48px;padding:4px;cursor:pointer}
+  .radio-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+  .radio-row label{display:flex;gap:8px;align-items:center;margin:0;font-weight:700;cursor:pointer}
+  .radio-row input{width:auto}
+  /* Cropper modal */
+  .crop-overlay{position:fixed;inset:0;background:rgba(20,11,3,.78);z-index:100;
+    display:flex;align-items:center;justify-content:center;padding:16px}
+  .crop-box{background:var(--paper);border-radius:24px;padding:22px;max-width:640px;width:100%;max-height:94vh;overflow:auto}
+  .crop-box h3{font-family:Fraunces,Georgia,serif;font-size:26px;margin-bottom:4px}
+  .crop-stage{position:relative;margin:16px auto;background:#1c1005;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  .crop-stage img{position:absolute;pointer-events:none;-webkit-user-drag:none}
+  .crop-frame{position:absolute;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(10,5,0,.55);cursor:move}
+  .crop-frame::before,.crop-frame::after{content:"";position:absolute;background:rgba(255,255,255,.45)}
+  .crop-frame::before{left:33.33%;top:0;width:1px;height:100%;box-shadow:calc(33.33% ) 0 0 rgba(255,255,255,.45)}
+  .crop-frame::after{top:33.33%;left:0;height:1px;width:100%}
+  .crop-handle{position:absolute;width:26px;height:26px;background:#fff;border:3px solid var(--gold-dark);border-radius:50%;z-index:3}
+  .crop-handle[data-h="nw"]{left:-14px;top:-14px;cursor:nwse-resize}
+  .crop-handle[data-h="ne"]{right:-14px;top:-14px;cursor:nesw-resize}
+  .crop-handle[data-h="sw"]{left:-14px;bottom:-14px;cursor:nesw-resize}
+  .crop-handle[data-h="se"]{right:-14px;bottom:-14px;cursor:nwse-resize}
+  .crop-handle[data-h="n"]{left:calc(50% - 13px);top:-14px;cursor:ns-resize}
+  .crop-handle[data-h="s"]{left:calc(50% - 13px);bottom:-14px;cursor:ns-resize}
+  .crop-handle[data-h="w"]{left:-14px;top:calc(50% - 13px);cursor:ew-resize}
+  .crop-handle[data-h="e"]{right:-14px;top:calc(50% - 13px);cursor:ew-resize}
+  .crop-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  :focus-visible{outline:3px solid var(--gold-dark);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="kicker">PANEL EDIT</p>
+      <h1>Panel <em>Madmoku</em></h1>
+    </div>
+    <button class="btn btn-ghost hidden" id="logoutBtn" type="button">Keluar</button>
+  </div>
+  <p class="sub">Edit semua bagian web dari sini. Pilih tab, ubah, lalu Simpan. Perubahan langsung tampil di web publik.</p>
+
+  <div class="msg" id="msg" role="status"></div>
+
+  <form class="card hidden" id="loginForm">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required />
+    <label for="password">Kata sandi</label>
+    <input id="password" type="password" autocomplete="current-password" required />
+    <div class="save-row"><button class="btn btn-main" type="submit">Masuk</button></div>
+  </form>
+
+  <div id="panelArea" class="hidden">
+    <nav class="tabs" id="tabs" aria-label="Bagian yang diedit"></nav>
+    <div id="panes"></div>
+  </div>
+</div>
+
+<div class="crop-overlay hidden" id="cropOverlay" role="dialog" aria-modal="true" aria-label="Pangkas gambar">
+  <div class="crop-box">
+    <h3>Pangkas gambar</h3>
+    <p class="hint">Geser bingkai untuk memindah, tarik titik sudut/sisi untuk mengubah ukuran. Rasio terkunci sesuai tampilan di web.</p>
+    <div class="crop-stage" id="cropStage">
+      <img id="cropImg" alt="" draggable="false" />
+      <div class="crop-frame" id="cropFrame">
+        <span class="crop-handle" data-h="nw"></span><span class="crop-handle" data-h="n"></span><span class="crop-handle" data-h="ne"></span>
+        <span class="crop-handle" data-h="w"></span><span class="crop-handle" data-h="e"></span>
+        <span class="crop-handle" data-h="sw"></span><span class="crop-handle" data-h="s"></span><span class="crop-handle" data-h="se"></span>
+      </div>
+    </div>
+    <div class="crop-actions">
+      <button class="btn btn-main" type="button" id="cropApply">Pakai Hasil Pangkas</button>
+      <button class="btn btn-ghost" type="button" id="cropFull">Bingkai Penuh</button>
+      <button class="btn btn-ghost" type="button" id="cropCancel">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ============================================================
+   KONFIGURASI SUPABASE — isi sama persis dengan script.js.
+   Dashboard > Project Settings > API: Project URL + publishable key.
+   ============================================================ */
+const SUPABASE_URL = "https://hnlpnljnygitkdraemyh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_D9cYE6_2sT2EdZCADhfdyA_NK9nfR8s";
+
+const DEFAULTS = {
+  cookHours: 3,
+  heroText: "Tape ketan hitam resep keluarga, dimasak berjam-jam sampai legit. Bungkus plastik bunder atau kertas warna-warni lonjong, tinggal pilih.",
+  waNumber: "6287860919981",
+  prices: [25000, 45000, 90000],
+  heroPhoto: "assets/hero.webp",
+  hero: {
+    kicker: "MADUMONGSO · MADIUN",
+    hoursWord: "jam",
+    title1: "dimasak perlahan,",
+    title2: "baru jadi",
+    titleEm: "legit"
+  },
+  strip: { text: "LEGIT ★ MANIS ★ RESEP KELUARGA ★ DARI MADIUN ★ PLASTIK BUNDER / KERTAS WARNA-WARNI ★" },
+  varian: {
+    kicker: "VARIAN & HARGA",
+    heading: "Mau ukuran berapa?",
+    note: "Pilih ukuran dan kemasan, pesanan WhatsApp terisi otomatis.",
+    packagingTitle: "Pilih kemasan",
+    packagingOptions: ["Plastik (bunder)", "Kertas warna-warni (lonjong)"],
+    items: [
+      { name: "1/4 kg", price: 25000, desc: "Buat coba dulu", img: "assets/hero.webp" },
+      { name: "1/2 kg", price: 45000, desc: "Buat keluarga", img: "assets/varian.webp" },
+      { name: "1 kg", price: 90000, desc: "Buat oleh-oleh", img: "assets/hampers.webp" }
+    ]
+  },
+  proses: {
+    kicker: "DARI BAHAN HINGGA LEGIT",
+    heading: "Perjalanan legitnya",
+    steps: [
+      { title: "Fermentasi", desc: "Ketan hitam pilihan jadi tape lewat fermentasi alami." },
+      { title: "Masak perlahan", desc: "Santan dan gula, diaduk api kecil {jam} jam sampai mengental." },
+      { title: "Batch kecil", desc: "Porsi kecil biar rasa tidak pernah meleset." },
+      { title: "Kemas segar", desc: "Dibungkus plastik bunder atau kertas warna-warni lonjong, siap dimakan atau jadi hampers." }
+    ],
+    note: "Madumongso adalah tape ketan hitam fermentasi yang dimasak perlahan dengan santan dan gula sampai kental, legit, dan kenyal. Manis pas, aroma fermentasi khas, tanpa perisa."
+  },
+  galeri: {
+    kicker: "DARI DAPUR KAMI",
+    heading: "Lihat sendiri",
+    items: [
+      { img: "assets/masak.webp", caption: "Dimasak perlahan" },
+      { img: "assets/bungkus.webp", caption: "Plastik bunder · kertas warna-warni lonjong" },
+      { img: "assets/hero.webp", caption: "Siap disajikan" }
+    ]
+  },
+  lokasi: {
+    kicker: "KUNJUNGI KAMI",
+    heading: "Lokasi & pengiriman",
+    store: "Madu Mongso MADMOKU",
+    address: "Jl. Dungus Manis No.2, Manisrejo, Kec. Taman, Kota Madiun 63181",
+    hours: "Senin–Sabtu 09.00–17.00 · Minggu tutup",
+    checks: ["Ambil langsung / COD area Madiun", "Kirim luar kota via ekspedisi"],
+    mapsText: "Buka di Maps",
+    mapsUrl: "https://maps.app.goo.gl/vgAbCWrQLn8mtTX98",
+    ongkirText: "Tanya Ongkir",
+    img: "assets/lokasi.webp"
+  },
+  faq: {
+    kicker: "FAQ",
+    heading: "Sering ditanyakan",
+    items: [
+      { q: "Tahan berapa lama?", a: "Umumnya beberapa hari di suhu ruang dalam wadah tertutup. Tanya via WA sesuai batch terbaru biar pasti." },
+      { q: "Cara simpan yang benar?", a: "Wadah tertutup, hindari panas langsung. Sendok selalu kering dan bersih." },
+      { q: "Bisa kirim luar kota?", a: "Bisa via ekspedisi. Kirim kecamatan dan kota tujuan ke WA untuk cek ongkir." },
+      { q: "Bayar bagaimana?", a: "Transfer atau COD area Madiun. Pesanan diproses setelah konfirmasi." }
+    ]
+  },
+  closing: {
+    title: "Mau coba yang legit?",
+    address: "Jl. Dungus Manis No.2, Manisrejo, Kota Madiun",
+    mode: "color",
+    color: "#33200d",
+    img: ""
+  },
+  nav: { logo: "MADMOKU", menus: ["Proses", "Varian", "Galeri", "Lokasi", "FAQ"] },
+  footer: { left: "MADMOKU · Madumongso legit dari Madiun", right: "© {tahun} Madmoku" }
+};
+
+
+const msg = document.getElementById("msg");
+function showMsg(text, kind) {
+  msg.textContent = text;
+  msg.className = "msg " + kind;
+  msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function obj(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
+
+/* Gabungkan data DB ke default (field baru yang belum ada memakai default).
+   Field lama tetap dibaca: prices -> varian.items[].price, heroPhoto, dst. */
+function mergeContent(raw) {
+  const d = obj(raw), c = clone(DEFAULTS);
+  if (Number(d.cookHours) > 0) c.cookHours = Number(d.cookHours);
+  if (typeof d.heroText === "string" && d.heroText) c.heroText = d.heroText;
+  if (typeof d.waNumber === "string" && d.waNumber) c.waNumber = d.waNumber;
+  if (typeof d.heroPhoto === "string" && d.heroPhoto) c.heroPhoto = d.heroPhoto;
+  ["hero", "strip", "varian", "proses", "galeri", "lokasi", "faq", "closing", "nav", "footer"].forEach(function (k) {
+    const src = obj(d[k]);
+    Object.keys(src).forEach(function (f) {
+      if (src[f] !== undefined && src[f] !== null && src[f] !== "") c[k][f] = src[f];
+    });
+  });
+  if (Array.isArray(d.prices)) {
+    c.varian.items = c.varian.items.map(function (it, i) {
+      const fromDb = obj((obj(d.varian).items || [])[i]);
+      if (fromDb.price == null && Number(d.prices[i]) > 0) it.price = Number(d.prices[i]);
+      return it;
+    });
+  }
+  if (typeof c.varian.packagingTitle !== "string" || !c.varian.packagingTitle.trim())
+    c.varian.packagingTitle = DEFAULTS.varian.packagingTitle;
+  const packOpts = Array.isArray(c.varian.packagingOptions) ? c.varian.packagingOptions : [];
+  c.varian.packagingOptions = DEFAULTS.varian.packagingOptions.map(function (def, i) {
+    return (typeof packOpts[i] === "string" && packOpts[i].trim()) ? packOpts[i].slice(0, 60) : def;
+  });
+  /* Sanitasi struktur: data rusak/tipe salah tidak boleh bikin panel crash. */
+  const str = function (v, def) { return (typeof v === "string" && v.trim()) ? v : def; };
+  const img = function (v, def) {
+    return (typeof v === "string" && /^(https:\/\/|assets\/)/.test(v) &&
+      !/["'\\\s]/.test(v) && !/\.svg($|\?)/i.test(v)) ? v : def;
+  };
+  c.cookHours = Math.min(48, Math.max(1, Number(c.cookHours) || DEFAULTS.cookHours));
+  c.waNumber = String(c.waNumber || "").replace(/\D/g, "");
+  if (c.waNumber.length < 9 || c.waNumber.length > 15) c.waNumber = DEFAULTS.waNumber;
+  c.heroPhoto = img(c.heroPhoto, DEFAULTS.heroPhoto);
+  ["hero", "strip", "varian", "proses", "galeri", "lokasi", "faq", "closing", "nav", "footer"].forEach(function (k) {
+    Object.keys(DEFAULTS[k]).forEach(function (f) {
+      if (typeof DEFAULTS[k][f] === "string") c[k][f] = str(c[k][f], DEFAULTS[k][f]);
+    });
+  });
+  const vItems = Array.isArray(c.varian.items) ? c.varian.items : [];
+  c.varian.items = DEFAULTS.varian.items.map(function (def, i) {
+    const it = obj(vItems[i]);
+    const price = Math.round(Number(it.price));
+    return { name: str(it.name, def.name), desc: str(it.desc, def.desc),
+      price: (price > 0 && price < 100000000) ? price : def.price, img: img(it.img, def.img) };
+  });
+  const steps = Array.isArray(c.proses.steps) ? c.proses.steps : [];
+  c.proses.steps = (steps.length ? steps.slice(0, 10) : DEFAULTS.proses.steps).map(function (st, i) {
+    const o = obj(st), def = DEFAULTS.proses.steps[i] || { title: "Langkah", desc: "" };
+    return { title: str(o.title, def.title), desc: str(o.desc, def.desc) };
+  });
+  const gal = Array.isArray(c.galeri.items) ? c.galeri.items : [];
+  c.galeri.items = DEFAULTS.galeri.items.map(function (def, i) {
+    const o = obj(gal[i]);
+    return { img: img(o.img, def.img), caption: str(o.caption, def.caption) };
+  });
+  const checks = Array.isArray(c.lokasi.checks) ? c.lokasi.checks : [];
+  c.lokasi.checks = checks.map(function (x) { return str(x, ""); }).filter(Boolean).slice(0, 8);
+  if (!c.lokasi.checks.length) c.lokasi.checks = DEFAULTS.lokasi.checks.slice();
+  if (!/^https:\/\//.test(c.lokasi.mapsUrl)) c.lokasi.mapsUrl = DEFAULTS.lokasi.mapsUrl;
+  c.lokasi.img = img(c.lokasi.img, DEFAULTS.lokasi.img);
+  const faqs = Array.isArray(c.faq.items) ? c.faq.items : [];
+  c.faq.items = (faqs.length ? faqs.slice(0, 12) : DEFAULTS.faq.items).map(function (f, i) {
+    const o = obj(f), def = DEFAULTS.faq.items[i] || { q: "Pertanyaan?", a: "" };
+    return { q: str(o.q, def.q), a: str(o.a, def.a) };
+  });
+  if (!/^#[0-9a-fA-F]{6}$/.test(c.closing.color)) c.closing.color = DEFAULTS.closing.color;
+  c.closing.mode = c.closing.mode === "image" ? "image" : "color";
+  c.closing.img = img(c.closing.img, "");
+  const menus = Array.isArray(c.nav.menus) ? c.nav.menus : [];
+  c.nav.menus = DEFAULTS.nav.menus.map(function (def, i) { return str(menus[i], def); });
+  c.prices = c.varian.items.map(function (i) { return i.price; });
+  return c;
+}
+
+if (!window.supabase) {
+  showMsg("Panel gagal memuat library Supabase. Periksa koneksi internet lalu refresh halaman ini.", "err");
+} else if (!SUPABASE_URL || !SUPABASE_KEY) {
+  showMsg("Panel belum terhubung ke Supabase. Isi SUPABASE_URL dan SUPABASE_KEY di panel.html dan script.js dulu. Web publik tetap jalan dengan data bawaan.", "info");
+} else {
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let current = mergeContent(null);
+  let activeTab = "hero";
+
+  /* ---------- Komponen form ---------- */
+  function field(id, label, value, opts) {
+    opts = opts || {};
+    const type = opts.type || "text";
+    const open = '<div class="field' + (opts.wide ? " field-wide" : "") + '"><label for="' + id + '">' + esc(label) + "</label>";
+    if (opts.textarea) {
+      return open + '<textarea id="' + id +
+        '" rows="' + (opts.rows || 3) + '" maxlength="' + (opts.max || 500) + '">' + esc(value) + "</textarea>" +
+        (opts.hint ? '<p class="hint">' + esc(opts.hint) + "</p>" : "") + "</div>";
+    }
+    return open + '<input id="' + id + '" type="' + type +
+      '" value="' + esc(value) + '" maxlength="' + (opts.max || 300) + '"' + (opts.attrs || "") + " />" +
+      (opts.hint ? '<p class="hint">' + esc(opts.hint) + "</p>" : "") + "</div>";
+  }
+  function imgField(key, label, ratio, url, hint) {
+    return '<div class="field"><label>' + esc(label) + '</label><div class="imgfield" data-key="' + esc(key) +
+      '" data-ratio="' + ratio + '" data-url="' + esc(url || "") + '">' +
+      '<img alt="Pratinjau ' + esc(label) + '" src="' + esc(url || "") + '" style="aspect-ratio:' + ratio + '"' +
+      (url ? "" : ' class="hidden"') + " />" +
+      '<div class="row"><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih gambar ' + esc(label) + '" />' +
+      '<span class="hint">Pilih gambar, lalu pangkas sesuai tampilan web. JPG/PNG/WebP, bukan SVG.</span></div>' +
+      (hint ? '<p class="hint">' + esc(hint) + "</p>" : "") + "</div></div>";
+  }
+  const uploadedImages = {};
+  function imgUrl(key) {
+    if (uploadedImages[key]) return uploadedImages[key];
+    const el = document.querySelector('.imgfield[data-key="' + key + '"]');
+    return el ? el.getAttribute("data-url") || "" : "";
+  }
+  function val(id) { const el = $(id); return el ? el.value.trim() : ""; }
+
+  /* ---------- Definisi tab ---------- */
+  const TABS = [
+    { id: "hero", label: "Hero & Pita", title: "Halaman depan", sub: "Kicker, angka jam, judul, teks, foto landing, dan teks pita berjalan.",
+      render: function (c) {
+        return '<div class="grid2">' +
+          field("f-hero-kicker", "Kicker (teks kecil di atas)", c.hero.kicker) +
+          field("f-cookHours", "Angka jam masak", c.cookHours, { type: "number", attrs: ' min="1" max="48" step="1"' }) +
+          field("f-hero-hoursWord", "Kata setelah angka", c.hero.hoursWord) +
+          field("f-hero-title1", "Judul baris 1", c.hero.title1) +
+          field("f-hero-title2", "Judul baris 2 (sebelum kata miring)", c.hero.title2) +
+          field("f-hero-titleEm", "Kata miring emas", c.hero.titleEm) +
+          "</div>" +
+          field("f-heroText", "Teks di bawah judul", c.heroText, { textarea: true, rows: 3, max: 300 }) +
+          imgField("heroPhoto", "Foto produk landing (lingkaran)", 1, c.heroPhoto) +
+          field("f-strip", "Teks pita cokelat", c.strip.text, { hint: "Pita di bawah hero, contoh: LEGIT ★ MANIS ★ ..." });
+      },
+      collect: function (c) {
+        const hours = Number(val("f-cookHours"));
+        if (!Number.isFinite(hours) || hours <= 0 || hours > 48) throw new Error("Jam masak harus angka 1 sampai 48.");
+        c.cookHours = hours;
+        c.hero.kicker = val("f-hero-kicker") || c.hero.kicker;
+        c.hero.hoursWord = val("f-hero-hoursWord") || c.hero.hoursWord;
+        c.hero.title1 = val("f-hero-title1") || c.hero.title1;
+        c.hero.title2 = val("f-hero-title2") || c.hero.title2;
+        c.hero.titleEm = val("f-hero-titleEm") || c.hero.titleEm;
+        c.heroText = val("f-heroText").slice(0, 300) || c.heroText;
+        c.heroPhoto = imgUrl("heroPhoto") || c.heroPhoto;
+        c.strip.text = val("f-strip") || c.strip.text;
+      } },
+    { id: "varian", label: "Varian & Harga", title: "Varian dan harga", sub: "Harga di sini menggerakkan pilihan ukuran dan pesan WhatsApp di web.",
+      render: function (c) {
+        let h = '<div class="grid2">' +
+          field("f-varian-kicker", "Kicker", c.varian.kicker) +
+          field("f-varian-heading", "Heading", c.varian.heading) +
+          field("f-packaging-title", "Judul pilihan kemasan", c.varian.packagingTitle) +
+          field("f-packaging-0", "Label kemasan 1", c.varian.packagingOptions[0]) +
+          field("f-packaging-1", "Label kemasan 2", c.varian.packagingOptions[1]) + "</div>";
+        c.varian.items.forEach(function (it, i) {
+          h += '<div class="dyn-row"><div class="dyn-head"><b>Kartu ' + (i + 1) + "</b></div>" +
+            '<div class="grid2">' +
+            field("f-var-name-" + i, "Nama ukuran", it.name) +
+            field("f-var-price-" + i, "Harga (Rupiah)", it.price, { type: "number", attrs: ' min="1" step="500"' }) +
+            field("f-var-desc-" + i, "Deskripsi singkat", it.desc, { wide: true }) + "</div>" +
+            imgField("varImg" + i, "Gambar kartu " + (i + 1), 3, it.img) + "</div>";
+        });
+        h += field("f-varian-note", "Teks di bawah pilihan ukuran", c.varian.note, { textarea: true, rows: 2, max: 200 });
+        return h;
+      },
+      collect: function (c) {
+        c.varian.kicker = val("f-varian-kicker") || c.varian.kicker;
+        c.varian.heading = val("f-varian-heading") || c.varian.heading;
+        c.varian.note = val("f-varian-note").slice(0, 200) || c.varian.note;
+        c.varian.packagingTitle = val("f-packaging-title").slice(0, 60) || c.varian.packagingTitle;
+        c.varian.packagingOptions = [
+          val("f-packaging-0").slice(0, 60) || c.varian.packagingOptions[0],
+          val("f-packaging-1").slice(0, 60) || c.varian.packagingOptions[1]
+        ];
+        c.varian.items = c.varian.items.map(function (it, i) {
+          const price = Math.round(Number(val("f-var-price-" + i)));
+          if (!Number.isFinite(price) || price <= 0 || price >= 100000000) throw new Error("Harga kartu " + (i + 1) + " harus angka 1 sampai 99.999.999.");
+          return {
+            name: val("f-var-name-" + i) || it.name,
+            price: price,
+            desc: val("f-var-desc-" + i) || it.desc,
+            img: imgUrl("varImg" + i) || it.img
+          };
+        });
+        c.prices = c.varian.items.map(function (i) { return i.price; });
+      } },
+    { id: "proses", label: "Proses", title: "Alur proses", sub: "Langkah bisa ditambah, dihapus, dan diurutkan. Tulis {jam} di deskripsi supaya angka jam masak ikut otomatis.",
+      render: function (c) {
+        let h = '<div class="grid2">' +
+          field("f-proses-kicker", "Kicker", c.proses.kicker) +
+          field("f-proses-heading", "Heading", c.proses.heading) + "</div>";
+        c.proses.steps.forEach(function (s, i) {
+          h += '<div class="dyn-row"><div class="dyn-head"><b>Langkah ' + (i + 1) + '</b><div class="dyn-tools">' +
+            '<button type="button" class="icon-btn" data-act="step-up" data-i="' + i + '" aria-label="Naikkan langkah">↑</button>' +
+            '<button type="button" class="icon-btn" data-act="step-down" data-i="' + i + '" aria-label="Turunkan langkah">↓</button>' +
+            '<button type="button" class="icon-btn" data-act="step-del" data-i="' + i + '" aria-label="Hapus langkah">✕</button></div></div>' +
+            field("f-step-title-" + i, "Judul langkah", s.title) +
+            field("f-step-desc-" + i, "Deskripsi", s.desc, { textarea: true, rows: 2, max: 300 }) + "</div>";
+        });
+        h += '<div class="add-row"><button type="button" class="btn btn-ghost btn-small" data-act="step-add">+ Tambah langkah</button></div>';
+        h += field("f-proses-note", "Catatan setelah alur (kotak kutipan)", c.proses.note, { textarea: true, rows: 3, max: 500 });
+        return h;
+      },
+      collect: function (c) {
+        c.proses.kicker = val("f-proses-kicker") || c.proses.kicker;
+        c.proses.heading = val("f-proses-heading") || c.proses.heading;
+        c.proses.note = val("f-proses-note").slice(0, 500) || c.proses.note;
+        c.proses.steps = c.proses.steps.map(function (s, i) {
+          return {
+            title: val("f-step-title-" + i) || s.title,
+            desc: val("f-step-desc-" + i).slice(0, 300) || s.desc
+          };
+        }).filter(function (s) { return s.title.trim(); });
+        if (!c.proses.steps.length) throw new Error("Minimal ada satu langkah proses.");
+      } },
+    { id: "galeri", label: "Galeri", title: "Galeri foto", sub: "Foto besar di kiri, dua foto kecil di kanan. Tiap foto ada caption-nya.",
+      render: function (c) {
+        let h = '<div class="grid2">' +
+          field("f-galeri-kicker", "Kicker", c.galeri.kicker) +
+          field("f-galeri-heading", "Heading", c.galeri.heading) + "</div>";
+        const names = ["Foto besar (kiri)", "Foto kecil atas (kanan)", "Foto kecil bawah (kanan)"];
+        c.galeri.items.forEach(function (g, i) {
+          h += '<div class="dyn-row"><div class="dyn-head"><b>' + names[i] + "</b></div>" +
+            imgField("galImg" + i, names[i], 1.62, g.img) +
+            field("f-gal-cap-" + i, "Caption foto " + (i + 1), g.caption) + "</div>";
+        });
+        return h;
+      },
+      collect: function (c) {
+        c.galeri.kicker = val("f-galeri-kicker") || c.galeri.kicker;
+        c.galeri.heading = val("f-galeri-heading") || c.galeri.heading;
+        c.galeri.items = c.galeri.items.map(function (g, i) {
+          return { img: imgUrl("galImg" + i) || g.img, caption: val("f-gal-cap-" + i) || g.caption };
+        });
+      } },
+    { id: "lokasi", label: "Lokasi & Kontak", title: "Lokasi dan kontak", sub: "Alamat, jam buka, checklist, tombol Maps dan ongkir, foto lokasi, nomor WhatsApp.",
+      render: function (c) {
+        const L = c.lokasi;
+        let h = '<div class="grid2">' +
+          field("f-lokasi-kicker", "Kicker", L.kicker) +
+          field("f-lokasi-heading", "Heading", L.heading) +
+          field("f-lokasi-store", "Nama toko", L.store) +
+          field("f-lokasi-hours", "Jam buka", L.hours) + "</div>" +
+          field("f-lokasi-address", "Alamat lengkap", L.address, { textarea: true, rows: 2, max: 200 }) +
+          "<label>Checklist keunggulan</label>";
+        L.checks.forEach(function (chk, i) {
+          h += '<div class="dyn-row"><div class="dyn-head"><b>Checklist ' + (i + 1) + '</b><div class="dyn-tools">' +
+            '<button type="button" class="icon-btn" data-act="check-del" data-i="' + i + '" aria-label="Hapus checklist">✕</button></div></div>' +
+            field("f-check-" + i, "Teks checklist", chk) + "</div>";
+        });
+        h += '<div class="add-row"><button type="button" class="btn btn-ghost btn-small" data-act="check-add">+ Tambah checklist</button></div>' +
+          '<div class="grid2">' +
+          field("f-maps-text", "Teks tombol Maps", L.mapsText) +
+          field("f-ongkir-text", "Teks tombol ongkir (ke WhatsApp)", L.ongkirText) + "</div>" +
+          field("f-maps-url", "Link Google Maps", L.mapsUrl, { hint: "Harus diawali https://" }) +
+          imgField("lokasiImg", "Foto lokasi", 1.15, L.img) +
+          field("f-waNumber", "Nomor WhatsApp", c.waNumber, { type: "tel", attrs: ' inputmode="numeric"', hint: "Angka saja, diawali 62. Contoh: 6287860919981" });
+        return h;
+      },
+      collect: function (c) {
+        const L = c.lokasi;
+        L.kicker = val("f-lokasi-kicker") || L.kicker;
+        L.heading = val("f-lokasi-heading") || L.heading;
+        L.store = val("f-lokasi-store") || L.store;
+        L.hours = val("f-lokasi-hours") || L.hours;
+        L.address = val("f-lokasi-address").slice(0, 200) || L.address;
+        L.checks = L.checks.map(function (_, i) { return val("f-check-" + i); }).filter(Boolean);
+        if (!L.checks.length) throw new Error("Minimal ada satu checklist.");
+        L.mapsText = val("f-maps-text") || L.mapsText;
+        L.ongkirText = val("f-ongkir-text") || L.ongkirText;
+        const url = val("f-maps-url");
+        if (!/^https:\/\//.test(url)) throw new Error("Link Maps harus diawali https://");
+        L.mapsUrl = url;
+        L.img = imgUrl("lokasiImg") || L.img;
+        const wa = val("f-waNumber").replace(/\D/g, "");
+        if (wa.length < 9 || wa.length > 15) throw new Error("Nomor WhatsApp tidak valid. Angka saja, diawali 62.");
+        c.waNumber = wa;
+      } },
+    { id: "faq", label: "FAQ", title: "Tanya jawab", sub: "Pertanyaan bisa ditambah dan dihapus.",
+      render: function (c) {
+        let h = '<div class="grid2">' +
+          field("f-faq-kicker", "Kicker", c.faq.kicker) +
+          field("f-faq-heading", "Heading", c.faq.heading) + "</div>";
+        c.faq.items.forEach(function (f, i) {
+          h += '<div class="dyn-row"><div class="dyn-head"><b>Pertanyaan ' + (i + 1) + '</b><div class="dyn-tools">' +
+            '<button type="button" class="icon-btn" data-act="faq-up" data-i="' + i + '" aria-label="Naikkan pertanyaan">↑</button>' +
+            '<button type="button" class="icon-btn" data-act="faq-down" data-i="' + i + '" aria-label="Turunkan pertanyaan">↓</button>' +
+            '<button type="button" class="icon-btn" data-act="faq-del" data-i="' + i + '" aria-label="Hapus pertanyaan">✕</button></div></div>' +
+            field("f-faq-q-" + i, "Pertanyaan", f.q) +
+            field("f-faq-a-" + i, "Jawaban", f.a, { textarea: true, rows: 3, max: 600 }) + "</div>";
+        });
+        h += '<div class="add-row"><button type="button" class="btn btn-ghost btn-small" data-act="faq-add">+ Tambah pertanyaan</button></div>';
+        return h;
+      },
+      collect: function (c) {
+        c.faq.kicker = val("f-faq-kicker") || c.faq.kicker;
+        c.faq.heading = val("f-faq-heading") || c.faq.heading;
+        c.faq.items = c.faq.items.map(function (f, i) {
+          return { q: val("f-faq-q-" + i) || f.q, a: val("f-faq-a-" + i).slice(0, 600) || f.a };
+        }).filter(function (f) { return f.q.trim(); });
+        if (!c.faq.items.length) throw new Error("Minimal ada satu pertanyaan.");
+      } },
+    { id: "closing", label: "Penutup", title: "Kotak penutup", sub: "Judul ajakan, alamat kecil, dan latar kotak: warna pilihan atau gambar custom.",
+      render: function (c) {
+        const cl = c.closing;
+        const presets = ["#33200d", "#14532d", "#7c2d12", "#831843", "#1e3a5f", "#3b0764", "#713f12", "#111827"];
+        let h = field("f-closing-title", "Judul", cl.title) +
+          field("f-closing-address", "Alamat kecil di bawah tombol", cl.address) +
+          "<label>Latar kotak</label><div class=\"radio-row\">" +
+          '<label><input type="radio" name="closingMode" value="color"' + (cl.mode === "color" ? " checked" : "") + " /> Warna</label>" +
+          '<label><input type="radio" name="closingMode" value="image"' + (cl.mode === "image" ? " checked" : "") + " /> Gambar custom</label></div>" +
+          "<label>Warna kotak</label><div class=\"presets\">" +
+          presets.map(function (p) {
+            return '<button type="button" class="preset' + (cl.color.toLowerCase() === p ? " on" : "") +
+              '" data-color="' + p + '" style="background:' + p + '" aria-label="Warna ' + p + '"></button>';
+          }).join("") +
+          '<input type="color" id="f-closing-color" value="' + esc(cl.color) + '" aria-label="Pilih warna sendiri" /></div>' +
+          '<p class="hint">Klik lingkaran warna atau pilih warna sendiri. Teks di kotak tetap krem terang, pilih warna gelap supaya terbaca.</p>' +
+          imgField("closingImg", "Gambar latar kotak (dipakai bila mode Gambar custom)", 3.1, cl.img,
+            "Di web gambar diberi lapisan gelap supaya teks tetap terbaca.");
+        return h;
+      },
+      collect: function (c) {
+        c.closing.title = val("f-closing-title") || c.closing.title;
+        c.closing.address = val("f-closing-address") || c.closing.address;
+        const mode = document.querySelector('input[name="closingMode"]:checked');
+        c.closing.mode = mode && mode.value === "image" ? "image" : "color";
+        const color = val("f-closing-color");
+        if (!/^#[0-9a-fA-F]{6}$/.test(color)) throw new Error("Warna kotak tidak valid.");
+        const rgb = [1, 3, 5].map(function (i) { return parseInt(color.slice(i, i + 2), 16) / 255; });
+        const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        if (lum > 0.45) throw new Error("Warna kotak terlalu terang, teks krem jadi tidak terbaca. Pilih warna yang lebih gelap.");
+        c.closing.color = color;
+        c.closing.img = imgUrl("closingImg") || c.closing.img;
+        if (c.closing.mode === "image" && !c.closing.img) {
+          throw new Error("Mode gambar custom dipilih tapi belum ada gambar latar. Pilih gambar dulu atau ganti ke mode Warna.");
+        }
+      } },
+    { id: "navfooter", label: "Navbar & Footer", title: "Navbar dan footer", sub: "Teks logo, label menu atas, dan teks bawah web. Tulis {tahun} di footer kanan supaya tahun otomatis.",
+      render: function (c) {
+        let h = field("f-nav-logo", "Teks logo navbar", c.nav.logo) + '<div class="grid2">';
+        const anchors = ["Proses", "Varian", "Galeri", "Lokasi", "FAQ"];
+        c.nav.menus.forEach(function (m, i) {
+          h += field("f-menu-" + i, "Menu " + (i + 1) + " (ke section " + anchors[i] + ")", m);
+        });
+        h += "</div>" +
+          field("f-footer-left", "Footer kiri", c.footer.left) +
+          field("f-footer-right", "Footer kanan", c.footer.right, { hint: "{tahun} akan diganti tahun berjalan." });
+        return h;
+      },
+      collect: function (c) {
+        c.nav.logo = val("f-nav-logo") || c.nav.logo;
+        c.nav.menus = c.nav.menus.map(function (m, i) { return val("f-menu-" + i) || m; });
+        c.footer.left = val("f-footer-left") || c.footer.left;
+        c.footer.right = val("f-footer-right") || c.footer.right;
+      } }
+  ];
+
+  /* ---------- Render tab & pane ---------- */
+  function renderTabs() {
+    $("tabs").innerHTML = TABS.map(function (t) {
+      return '<button type="button" class="tab' + (t.id === activeTab ? " on" : "") +
+        '" data-tab="' + t.id + '">' + esc(t.label) + "</button>";
+    }).join("");
+    $("tabs").querySelectorAll(".tab").forEach(function (b) {
+      b.addEventListener("click", function () {
+        collectQuiet();
+        activeTab = b.getAttribute("data-tab");
+        renderTabs(); renderPane();
+      });
+    });
+  }
+  function activeDef() { return TABS.find(function (t) { return t.id === activeTab; }); }
+  function collectQuiet() {
+    try { activeDef().collect(current); } catch (e) { /* biarkan, validasi saat simpan */ }
+  }
+  function renderPane() {
+    const t = activeDef();
+    $("panes").innerHTML =
+      '<section class="card pane"><h2>' + esc(t.title) + '</h2><p class="pane-sub">' + esc(t.sub) + "</p>" +
+      t.render(current) +
+      '<div class="save-row"><button type="button" class="btn btn-main" id="saveBtn">Simpan ' + esc(t.label) + "</button>" +
+      '<span class="hint">Tekan Enter di kolom isian untuk menyimpan tab ini.</span></div></section>';
+    bindPane();
+  }
+  function bindPane() {
+    $("saveBtn").addEventListener("click", saveTab);
+    document.querySelectorAll(".imgfield").forEach(function (box) {
+      const input = box.querySelector("input[type=file]");
+      input.addEventListener("change", function () {
+        const file = input.files[0];
+        input.value = "";
+        if (!file) return;
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+          showMsg("Gambar harus JPG, PNG, atau WebP. SVG tidak diterima.", "err"); return;
+        }
+        openCropper(file, Number(box.getAttribute("data-ratio")) || 1, async function (blob) {
+          showMsg("Mengupload gambar...", "info");
+          const path = "panel-" + box.getAttribute("data-key") + "-" + Date.now() + ".jpg";
+          const up = await sb.storage.from("media").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+          if (up.error) { showMsg("Gagal upload gambar: " + up.error.message, "err"); return; }
+          const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+          uploadedImages[box.getAttribute("data-key")] = url;
+          box.setAttribute("data-url", url);
+          const img = box.querySelector("img");
+          img.src = url; img.classList.remove("hidden");
+          showMsg("Gambar terupload. Jangan lupa klik Simpan tab ini supaya tampil di web.", "ok");
+        });
+      });
+    });
+    document.querySelectorAll("[data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        collectQuiet();
+        const act = b.getAttribute("data-act"), i = Number(b.getAttribute("data-i"));
+        const swap = function (arr, a, c) { const tmp = arr[a]; arr[a] = arr[c]; arr[c] = tmp; };
+        if (act === "step-add") current.proses.steps.push({ title: "Langkah baru", desc: "Deskripsi langkah." });
+        if (act === "step-del" && current.proses.steps.length > 1) current.proses.steps.splice(i, 1);
+        if (act === "step-up" && i > 0) swap(current.proses.steps, i, i - 1);
+        if (act === "step-down" && i < current.proses.steps.length - 1) swap(current.proses.steps, i, i + 1);
+        if (act === "check-add") current.lokasi.checks.push("Keunggulan baru");
+        if (act === "check-del" && current.lokasi.checks.length > 1) current.lokasi.checks.splice(i, 1);
+        if (act === "faq-add") current.faq.items.push({ q: "Pertanyaan baru?", a: "Jawaban." });
+        if (act === "faq-del" && current.faq.items.length > 1) current.faq.items.splice(i, 1);
+        if (act === "faq-up" && i > 0) swap(current.faq.items, i, i - 1);
+        if (act === "faq-down" && i < current.faq.items.length - 1) swap(current.faq.items, i, i + 1);
+        renderPane();
+      });
+    });
+    document.querySelectorAll(".preset").forEach(function (p) {
+      p.addEventListener("click", function () {
+        $("f-closing-color").value = p.getAttribute("data-color");
+        document.querySelectorAll(".preset").forEach(function (x) { x.classList.remove("on"); });
+        p.classList.add("on");
+      });
+    });
+    /* Enter = simpan tab aktif, seperti panel portfolio.
+       Hanya kolom ketik; textarea tetap baris baru, dan
+       file/checkbox/radio/select tidak memicu simpan. */
+    const ENTER_SAVE_TYPES = ["text", "number", "tel", "url", "email", "password", "color", "search"];
+    $("panes").querySelectorAll("input").forEach(function (inp) {
+      if (ENTER_SAVE_TYPES.indexOf(inp.type) === -1) return;
+      inp.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" || e.isComposing || e.repeat) return;
+        e.preventDefault();
+        saveTab();
+      });
+    });
+  }
+
+  let saving = false;
+  async function saveTab() {
+    if (saving) return;
+    if (!contentLoaded) { showMsg("Data belum berhasil dimuat, simpan dikunci supaya data lama tidak tertimpa. Refresh halaman.", "err"); return; }
+    const btn = $("saveBtn");
+    try { activeDef().collect(current); }
+    catch (e) { showMsg(e.message, "err"); return; }
+    current.prices = current.varian.items.map(function (i) { return i.price; });
+    saving = true;
+    btn.disabled = true; btn.textContent = "Menyimpan...";
+    try {
+      const { error } = await sb.from("site_content").upsert({ id: 1, content: current });
+      if (error) { showMsg("Gagal menyimpan: " + error.message, "err"); return; }
+      showMsg("Tersimpan. Web publik sudah memakai data baru.", "ok");
+    } catch (e) {
+      showMsg("Gagal menyimpan: " + (e && e.message ? e.message : e), "err");
+    } finally {
+      saving = false;
+      btn.disabled = false; btn.textContent = "Simpan " + activeDef().label;
+    }
+  }
+
+  /* ---------- Cropper gaya WhatsApp ---------- */
+  let crop = null;
+  function openCropper(file, ratio, onDone) {
+    const url = URL.createObjectURL(file);
+    const img = $("cropImg"), stage = $("cropStage"), frame = $("cropFrame");
+    img.onload = function () {
+      const maxW = Math.min(560, window.innerWidth - 80);
+      const scale = Math.min(maxW / img.naturalWidth, 420 / img.naturalHeight, 1);
+      const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+      stage.style.width = w + "px"; stage.style.height = h + "px";
+      img.style.width = w + "px"; img.style.height = h + "px";
+      img.style.left = "0"; img.style.top = "0";
+      crop = { ratio: ratio, stageW: w, stageH: h, scale: scale, onDone: onDone, url: url };
+      resetFrame();
+      $("cropOverlay").classList.remove("hidden");
+      $("cropApply").focus();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      showMsg("Gambar tidak bisa dibaca. Coba file JPG, PNG, atau WebP lain.", "err");
+    };
+    img.src = url;
+  }
+  function resetFrame() {
+    if (!crop) return;
+    let fw = crop.stageW, fh = fw / crop.ratio;
+    if (fh > crop.stageH) { fh = crop.stageH; fw = fh * crop.ratio; }
+    setFrame((crop.stageW - fw) / 2, (crop.stageH - fh) / 2, fw, fh);
+  }
+  function setFrame(x, y, w, h) {
+    const frame = $("cropFrame");
+    w = Math.max(48, Math.min(w, crop.stageW));
+    h = w / crop.ratio;
+    if (h > crop.stageH) { h = crop.stageH; w = h * crop.ratio; }
+    x = Math.max(0, Math.min(x, crop.stageW - w));
+    y = Math.max(0, Math.min(y, crop.stageH - h));
+    crop.x = x; crop.y = y; crop.w = w; crop.h = h;
+    frame.style.left = x + "px"; frame.style.top = y + "px";
+    frame.style.width = w + "px"; frame.style.height = h + "px";
+  }
+  (function bindCropper() {
+    const stage = $("cropStage"), frame = $("cropFrame");
+    let drag = null;
+    stage.addEventListener("pointerdown", function (e) {
+      if (!crop) return;
+      const handle = e.target.getAttribute && e.target.getAttribute("data-h");
+      drag = { handle: handle || "move", startX: e.clientX, startY: e.clientY,
+        x: crop.x, y: crop.y, w: crop.w, h: crop.h };
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!drag || !crop) return;
+      const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      const hd = drag.handle;
+      if (hd === "move") { setFrame(drag.x + dx, drag.y + dy, drag.w, drag.h); return; }
+      let x = drag.x, y = drag.y, w = drag.w;
+      if (hd.indexOf("e") >= 0) w = drag.w + dx;
+      if (hd.indexOf("w") >= 0) { w = drag.w - dx; x = drag.x + dx; }
+      if (hd === "n" || hd === "s") w = drag.w + (hd === "s" ? dy : -dy) * crop.ratio;
+      if (hd.indexOf("n") >= 0 && hd !== "n") y = drag.y + (drag.h - w / crop.ratio);
+      if (hd === "n") y = drag.y + (drag.h - w / crop.ratio);
+      setFrame(x, y, w, w / crop.ratio);
+      /* jaga tepi kanan/bawah tetap saat resize dari kiri/atas */
+      if (hd.indexOf("w") >= 0) setFrame(drag.x + drag.w - crop.w, crop.y, crop.w, crop.h);
+      if (hd.indexOf("n") >= 0) setFrame(crop.x, drag.y + drag.h - crop.h, crop.w, crop.h);
+    });
+    const end = function () { drag = null; };
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", end);
+    $("cropFull").addEventListener("click", resetFrame);
+    $("cropCancel").addEventListener("click", closeCropper);
+    $("cropOverlay").addEventListener("pointerdown", function (e) {
+      if (e.target === $("cropOverlay")) closeCropper();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !$("cropOverlay").classList.contains("hidden")) closeCropper();
+    });
+    $("cropApply").addEventListener("click", function () {
+      if (!crop) return;
+      const img = $("cropImg");
+      const sx = crop.x / crop.scale, sy = crop.y / crop.scale;
+      const sw = crop.w / crop.scale, sh = crop.h / crop.scale;
+      const maxSide = 1600;
+      const outScale = Math.min(1, maxSide / Math.max(sw, sh));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(sw * outScale));
+      canvas.height = Math.max(1, Math.round(sh * outScale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      const done = crop.onDone;
+      canvas.toBlob(function (blob) {
+        closeCropper();
+        if (blob) done(blob);
+        else showMsg("Gagal memangkas gambar.", "err");
+      }, "image/jpeg", 0.88);
+    });
+  })();
+  function closeCropper() {
+    $("cropOverlay").classList.add("hidden");
+    if (crop && crop.url) URL.revokeObjectURL(crop.url);
+    crop = null;
+  }
+
+  /* ---------- Auth & muat data ---------- */
+  let contentLoaded = false;
+  async function loadContent() {
+    const { data, error } = await sb.from("site_content").select("content").eq("id", 1).maybeSingle();
+    if (error) {
+      contentLoaded = false;
+      showMsg("Gagal membaca data: " + error.message + " Panel dikunci supaya data lama tidak tertimpa. Refresh halaman untuk mencoba lagi.", "err");
+      return;
+    }
+    contentLoaded = true;
+    current = mergeContent(data ? data.content : null);
+    renderTabs(); renderPane();
+  }
+  function setLoggedIn(on) {
+    $("loginForm").classList.toggle("hidden", on);
+    $("panelArea").classList.toggle("hidden", !on);
+    $("logoutBtn").classList.toggle("hidden", !on);
+  }
+  sb.auth.getSession().then(function (r) {
+    const on = !!(r.data && r.data.session);
+    setLoggedIn(on);
+    if (on) loadContent();
+  });
+  let loggingIn = false;
+  $("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (loggingIn) return;
+    loggingIn = true;
+    const btn = $("loginForm").querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = "Masuk...";
+    try {
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("email").value.trim(), password: $("password").value
+      });
+      if (error) { showMsg("Gagal masuk: email atau kata sandi salah.", "err"); return; }
+      showMsg("Berhasil masuk.", "ok");
+      setLoggedIn(true);
+      loadContent();
+    } finally {
+      loggingIn = false;
+      btn.disabled = false; btn.textContent = "Masuk";
+    }
+  });
+  $("logoutBtn").addEventListener("click", async function () {
+    collectQuiet();
+    await sb.auth.signOut();
+    setLoggedIn(false);
+    showMsg("Sudah keluar.", "ok");
+  });
+}
+
+</script>
+</body>
+</html>
